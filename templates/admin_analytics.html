@@ -1,0 +1,123 @@
+{% extends 'admin_base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Analytics{% endblock %}
+{% block breadcrumb %}Analytics{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h4>System Analytics</h4>
+    <p>Overview of all lost & found activity across the platform</p>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin-bottom:28px;">
+
+  <div class="stat-card" style="--sc:#4361ee;">
+    <div class="sc-icon"><i class="bi bi-clipboard-x-fill"></i></div>
+    <div class="sc-value">{{ total_lost }}</div>
+    <div class="sc-label">Lost Items</div>
+    <div class="sc-bar"></div>
+  </div>
+
+  <div class="stat-card" style="--sc:#2ec4b6;">
+    <div class="sc-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+    <div class="sc-value">{{ total_found }}</div>
+    <div class="sc-label">Found Items</div>
+    <div class="sc-bar"></div>
+  </div>
+
+  <div class="stat-card" style="--sc:#a78bfa;">
+    <div class="sc-icon"><i class="bi bi-intersect"></i></div>
+    <div class="sc-value">{{ matched }}</div>
+    <div class="sc-label">Matched</div>
+    <div class="sc-bar"></div>
+  </div>
+
+  <div class="stat-card" style="--sc:#f4a261;">
+    <div class="sc-icon"><i class="bi bi-hourglass-split"></i></div>
+    <div class="sc-value">{{ pending }}</div>
+    <div class="sc-label">Pending Review</div>
+    <div class="sc-bar"></div>
+  </div>
+
+  <div class="stat-card" style="--sc:#ef233c;">
+    <div class="sc-icon"><i class="bi bi-x-circle-fill"></i></div>
+    <div class="sc-value">{{ rejected }}</div>
+    <div class="sc-label">Rejected</div>
+    <div class="sc-bar"></div>
+  </div>
+
+</div>
+
+<!-- SUMMARY INSIGHT -->
+<div style="background:var(--surface);border-radius:12px;border:1px solid var(--border);padding:20px 24px;">
+  <div style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;">Quick Insight</div>
+  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+    {% set total = total_lost + total_found %}
+    {% if total > 0 %}
+    <div style="flex:1;min-width:180px;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Overall Match Rate</div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+        <div style="height:100%;width:{{ ((matched / total_lost) * 100) | round | int if total_lost > 0 else 0 }}%;background:var(--success);border-radius:4px;transition:width 1s;"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">{{ ((matched / total_lost) * 100) | round | int if total_lost > 0 else 0 }}% of lost items matched</div>
+    </div>
+
+    <div style="flex:1;min-width:180px;">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Rejection Rate</div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;">
+        <div style="height:100%;width:{{ ((rejected / total_lost) * 100) | round | int if total_lost > 0 else 0 }}%;background:var(--danger);border-radius:4px;"></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">{{ ((rejected / total_lost) * 100) | round | int if total_lost > 0 else 0 }}% of reports rejected</div>
+    </div>
+    {% else %}
+    <p style="color:var(--muted);font-size:14px;">No data available yet to compute insights.</p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-4px); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--sc);
+}
+.sc-icon {
+  width: 42px;
+  height: 42px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  color: var(--sc);
+  margin-bottom: 14px;
+}
+.sc-value {
+  font-family: 'DM Serif Display', serif;
+  font-size: 42px;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.sc-label {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+</style>
+{% endblock %}

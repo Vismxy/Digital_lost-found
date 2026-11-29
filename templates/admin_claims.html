@@ -1,0 +1,67 @@
+{% extends 'admin_base.html' %}
+{% block title %}Claims{% endblock %}
+{% block page_title %}Claims{% endblock %}
+{% block breadcrumb %}Claims{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h4>Claim Requests</h4>
+    <p>Users claiming matched items — approve after verifying identity</p>
+  </div>
+</div>
+
+{% if claims %}
+<div style="overflow-x:auto;">
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Claimant</th>
+      <th>Their Lost Item</th>
+      <th>Found Item Claimed</th>
+      <th>Status</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for c in claims %}
+  <tr>
+    <td>
+      <div class="user-cell">
+        <div class="name">{{ c[1] }}</div>
+      </div>
+    </td>
+    <td><strong>{{ c[2] }}</strong></td>
+    <td><strong>{{ c[3] }}</strong></td>
+    <td>
+      <span class="badge badge-{{ c[4] }}">
+        {% if c[4] == 'pending' %}<i class="bi bi-hourglass-split"></i>{% else %}<i class="bi bi-check-circle"></i>{% endif %}
+        {{ c[4] | capitalize }}
+      </span>
+    </td>
+    <td>
+      {% if c[4] == 'pending' %}
+      <form method="POST" action="/admin/approve-claim">
+        <input type="hidden" name="claim_id" value="{{ c[0] }}">
+        <button type="submit" class="btn btn-success">
+          <i class="bi bi-check2-circle"></i> Approve Claim
+        </button>
+      </form>
+      {% else %}
+      <span class="badge badge-approved"><i class="bi bi-shield-check"></i> Approved</span>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% else %}
+<div class="alert-info">
+  <i class="bi bi-inbox" style="font-size:18px;"></i>
+  No claim requests have been submitted yet.
+</div>
+{% endif %}
+
+{% endblock %}

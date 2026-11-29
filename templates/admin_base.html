@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin Panel{% endblock %} | SRM L&F</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0a0c12;
+  --sidebar-bg: #0e1117;
+  --card-bg: #161b27;
+  --surface: #1c2235;
+  --border: #252d42;
+  --text: #e2e8f4;
+  --muted: #5c677d;
+  --accent: #4361ee;
+  --success: #2ec4b6;
+  --warning: #f4a261;
+  --danger: #ef233c;
+  --info: #a78bfa;
+  --sidebar-w: 240px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--ink);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--sidebar-bg);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  border-right: 1px solid var(--border);
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-brand {
+  padding: 24px 20px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 16px;
+  color: #fff;
+  line-height: 1.2;
+}
+.logo-text small {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-nav {
+  padding: 16px 10px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.nav-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 12px 10px 5px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+}
+.nav-item i { font-size: 16px; width: 18px; text-align: center; }
+.nav-item:hover { background: var(--surface); color: var(--text); }
+.nav-item.active { background: var(--accent); color: white; }
+
+.sidebar-footer {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, var(--accent), var(--info));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.admin-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.admin-role { font-size: 11px; color: var(--muted); }
+
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  background: rgba(239,35,60,0.1);
+  border: 1px solid rgba(239,35,60,0.2);
+  border-radius: 9px;
+  color: #ff6b81;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(239,35,60,0.18); }
+
+/* MAIN */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--sidebar-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 20px;
+  color: var(--text);
+}
+
+.topbar .breadcrumb {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(46,196,182,0.1);
+  border: 1px solid rgba(46,196,182,0.2);
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 12px;
+  color: var(--success);
+  font-weight: 500;
+}
+
+.status-pill .dot {
+  width: 7px;
+  height: 7px;
+  background: var(--success);
+  border-radius: 50%;
+  animation: blink 1.5s ease infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* PAGE */
+.page-content {
+  padding: 28px;
+  flex: 1;
+}
+
+/* CONTENT CARD */
+.content-card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 24px;
+}
+
+/* TABLES */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-table th {
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: middle;
+}
+
+.admin-table tr:last-child td { border-bottom: none; }
+
+.admin-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* BADGES */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.badge-reported { background: rgba(244,162,97,0.15); color: var(--warning); border: 1px solid rgba(244,162,97,0.3); }
+.badge-matched { background: rgba(67,97,238,0.15); color: #7b9eff; border: 1px solid rgba(67,97,238,0.3); }
+.badge-recovered { background: rgba(46,196,182,0.15); color: var(--success); border: 1px solid rgba(46,196,182,0.3); }
+.badge-rejected { background: rgba(239,35,60,0.15); color: var(--danger); border: 1px solid rgba(239,35,60,0.3); }
+.badge-pending { background: rgba(244,162,97,0.15); color: var(--warning); border: 1px solid rgba(244,162,97,0.3); }
+.badge-approved { background: rgba(46,196,182,0.15); color: var(--success); border: 1px solid rgba(46,196,182,0.3); }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  text-decoration: none;
+}
+
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: #3452d6; transform: translateY(-1px); }
+
+.btn-success { background: rgba(46,196,182,0.15); color: var(--success); border: 1px solid rgba(46,196,182,0.3); }
+.btn-success:hover { background: rgba(46,196,182,0.25); }
+
+.btn-danger { background: rgba(239,35,60,0.15); color: var(--danger); border: 1px solid rgba(239,35,60,0.3); }
+.btn-danger:hover { background: rgba(239,35,60,0.25); }
+
+/* FORM CONTROLS */
+.form-select-dark, .form-input-dark {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  padding: 8px 12px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.form-select-dark:focus, .form-input-dark:focus {
+  border-color: var(--accent);
+}
+
+textarea.form-input-dark {
+  resize: none;
+  min-height: 60px;
+}
+
+/* SECTION HEADER */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-header h4 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--text);
+}
+
+.section-header p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ALERT */
+.alert-info {
+  background: rgba(67,97,238,0.1);
+  border: 1px solid rgba(67,97,238,0.2);
+  color: #7b9eff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ITEM IMAGE */
+.item-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+.no-img {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 20px;
+  border: 1px solid var(--border);
+}
+
+/* USER CELL */
+.user-cell .name { font-weight: 600; color: var(--text); }
+.user-cell .email { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* MOB TOGGLE */
+.mob-toggle {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 200;
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 9px;
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .mob-toggle { display: flex; }
+  .topbar { padding: 14px 16px 14px 64px; }
+  .page-content { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<button class="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">
+  <i class="bi bi-list"></i>
+</button>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-icon"><i class="bi bi-shield-fill-check"></i></div>
+    <div class="logo-text">
+      Admin Panel
+      <small>Lost & Found System</small>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-label">Management</div>
+    <a href="/admin/lost" class="nav-item {% if request.path == '/admin/lost' %}active{% endif %}">
+      <i class="bi bi-clipboard-x"></i> Lost Items
+    </a>
+    <a href="/admin/found" class="nav-item {% if request.path == '/admin/found' %}active{% endif %}">
+      <i class="bi bi-clipboard-check"></i> Found Items
+    </a>
+    <a href="/admin/match" class="nav-item {% if request.path == '/admin/match' %}active{% endif %}">
+      <i class="bi bi-intersect"></i> Match Center
+    </a>
+    <a href="/admin/claims" class="nav-item {% if request.path == '/admin/claims' %}active{% endif %}">
+      <i class="bi bi-person-check"></i> Claims
+    </a>
+
+    <div class="nav-label">Insights</div>
+    <a href="/admin/analytics" class="nav-item {% if request.path == '/admin/analytics' %}active{% endif %}">
+      <i class="bi bi-bar-chart-line"></i> Analytics
+    </a>
+
+    <div class="nav-label">General</div>
+    <a href="/dashboard" class="nav-item">
+      <i class="bi bi-grid"></i> Main Dashboard
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-badge">
+      <div class="avatar">A</div>
+      <div>
+        <div class="admin-name">Administrator</div>
+        <div class="admin-role">Full Access</div>
+      </div>
+    </div>
+    <a href="/logout" class="btn-logout">
+      <i class="bi bi-box-arrow-left"></i> Sign Out
+    </a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div>
+      <h3>{% block page_title %}Admin Panel{% endblock %}</h3>
+      <div class="breadcrumb">SRM Digital Lost & Found › {% block breadcrumb %}Admin{% endblock %}</div>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill">
+        <div class="dot"></div>
+        System Online
+      </div>
+    </div>
+  </div>
+
+  <div class="page-content">
+    <div class="content-card">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

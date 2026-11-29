@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | SRM Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink: #0d0f14;
+  --ink2: #2a2e3a;
+  --muted: #7c8398;
+  --border: #e2e5f0;
+  --surface: #f0f2f8;
+  --white: #ffffff;
+  --accent: #4361ee;
+  --accent-light: #eef0fd;
+  --success: #2ec4b6;
+  --warning: #f4a261;
+  --danger: #ef233c;
+  --info: #7b2d8b;
+  --sidebar-w: 260px;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ---- SIDEBAR ---- */
+.sidebar {
+  width: var(--sidebar-w);
+  min-height: 100vh;
+  background: var(--ink);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+
+.sidebar-brand {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
+}
+
+.sidebar-brand .logo-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: white;
+}
+
+.logo-text {
+  font-family: 'DM Serif Display', serif;
+  font-size: 18px;
+  color: #fff;
+  line-height: 1.2;
+}
+.logo-text small {
+  display: block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+
+.sidebar-nav {
+  padding: 20px 12px;
+  flex: 1;
+}
+
+.nav-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.25);
+  padding: 12px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s;
+  margin-bottom: 3px;
+}
+
+.nav-item i { font-size: 17px; width: 20px; text-align: center; }
+
+.nav-item:hover {
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.9);
+}
+
+.nav-item.active {
+  background: var(--accent);
+  color: white;
+}
+
+.sidebar-footer {
+  padding: 20px 16px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.user-avatar {
+  width: 38px;
+  height: 38px;
+  background: linear-gradient(135deg, var(--accent), var(--success));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: white;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.user-details .name { font-size: 14px; font-weight: 600; color: #fff; }
+.user-details .role-tag { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: capitalize; }
+
+.btn-logout {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(239,35,60,0.12);
+  border: 1px solid rgba(239,35,60,0.2);
+  color: #ff6b81;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+.btn-logout:hover { background: rgba(239,35,60,0.2); color: #ff4d63; }
+
+/* ---- MAIN CONTENT ---- */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* TOP BAR */
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-left h3 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--ink);
+}
+
+.topbar-left p {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.time-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+.theme-btn {
+  width: 38px;
+  height: 38px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+.theme-btn:hover { background: var(--border); }
+
+/* PAGE CONTENT */
+.page-content {
+  padding: 32px;
+  flex: 1;
+}
+
+/* HERO BANNER */
+.hero-banner {
+  background: linear-gradient(135deg, #1e2d6e 0%, #4361ee 60%, #2ec4b6 100%);
+  border-radius: 20px;
+  padding: 36px 40px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 300px;
+  height: 300px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+
+.hero-banner::after {
+  content: '';
+  position: absolute;
+  right: 80px;
+  bottom: -80px;
+  width: 200px;
+  height: 200px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+}
+
+.hero-banner h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-banner p {
+  color: rgba(255,255,255,0.72);
+  font-size: 15px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ACTION CARDS GRID */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.action-card {
+  background: var(--white);
+  border-radius: 18px;
+  padding: 28px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--card-accent, var(--accent));
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  transform-origin: left;
+}
+
+.action-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  border-color: transparent;
+}
+
+.action-card:hover::before { transform: scaleX(1); }
+
+.card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 18px;
+  background: var(--card-icon-bg, var(--accent-light));
+  color: var(--card-accent, var(--accent));
+}
+
+.action-card h4 {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.action-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.card-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 18px;
+  transition: all 0.2s;
+}
+
+.action-card:hover .card-arrow {
+  color: var(--card-accent, var(--accent));
+  transform: translateX(4px);
+}
+
+/* DARK MODE */
+body.dark {
+  --surface: #111318;
+  --white: #1a1d26;
+  --border: #2a2e3a;
+  --ink: #e8eaf0;
+  --ink2: #b8bdd0;
+  --muted: #6b7099;
+}
+
+body.dark .sidebar { background: #0a0c10; }
+body.dark .topbar { background: #1a1d26; }
+
+/* MOBILE TOGGLE */
+.mob-menu-btn {
+  display: none;
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 200;
+  background: var(--ink);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .mob-menu-btn { display: flex; }
+  .page-content { padding: 20px 16px; }
+  .topbar { padding: 12px 16px; padding-left: 70px; }
+}
+</style>
+</head>
+<body>
+
+<button class="mob-menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="logo-badge">
+      <div class="logo-icon"><i class="bi bi-search-heart-fill"></i></div>
+      <div class="logo-text">
+        Lost & Found
+        <small>SRM Digital Portal</small>
+      </div>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="/dashboard" class="nav-item active">
+      <i class="bi bi-grid-fill"></i> Dashboard
+    </a>
+
+    {% if role != 'admin' %}
+    <div class="nav-section-label">Actions</div>
+    <a href="/report-lost" class="nav-item">
+      <i class="bi bi-exclamation-circle"></i> Report Lost
+    </a>
+    <a href="/report-found" class="nav-item">
+      <i class="bi bi-box-seam"></i> Report Found
+    </a>
+    <a href="/my-reports" class="nav-item">
+      <i class="bi bi-file-earmark-text"></i> My Reports
+    </a>
+    <a href="/search-items" class="nav-item">
+      <i class="bi bi-search"></i> Search Items
+    </a>
+    <a href="/notifications" class="nav-item">
+      <i class="bi bi-bell"></i> Notifications
+    </a>
+    {% endif %}
+
+    {% if role == 'admin' %}
+    <div class="nav-section-label">Admin</div>
+    <a href="/admin/lost" class="nav-item">
+      <i class="bi bi-clipboard-x"></i> Lost Items
+    </a>
+    <a href="/admin/found" class="nav-item">
+      <i class="bi bi-clipboard-check"></i> Found Items
+    </a>
+    <a href="/admin/match" class="nav-item">
+      <i class="bi bi-intersect"></i> Match Center
+    </a>
+    <a href="/admin/claims" class="nav-item">
+      <i class="bi bi-person-check"></i> Claims
+    </a>
+    <a href="/admin/analytics" class="nav-item">
+      <i class="bi bi-bar-chart-line"></i> Analytics
+    </a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ role[0].upper() }}</div>
+      <div class="user-details">
+        <div class="name">{{ role | capitalize }}</div>
+        <div class="role-tag">{{ role }}</div>
+      </div>
+    </div>
+    <a href="/logout" class="btn-logout">
+      <i class="bi bi-box-arrow-left"></i> Sign Out
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h3>Dashboard</h3>
+      <p id="dateLine">Loading date...</p>
+    </div>
+    <div class="topbar-right">
+      <div class="time-badge" id="timeBadge">--:--:--</div>
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+    </div>
+  </div>
+
+  <div class="page-content">
+
+    <div class="hero-banner">
+      <h2>Welcome to Digital Lost & Found 👋</h2>
+      <p>Efficiently manage lost and found items across the SRM campus — quickly, transparently, and securely.</p>
+    </div>
+
+    {% if role != 'admin' %}
+    <div class="cards-grid">
+
+      <a href="/report-lost" class="action-card" style="--card-accent:#4361ee;--card-icon-bg:#eef0fd;">
+        <div class="card-icon"><i class="bi bi-exclamation-circle-fill"></i></div>
+        <h4>Report Lost Item</h4>
+        <p>Submit details of an item you've lost on campus.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/report-found" class="action-card" style="--card-accent:#2ec4b6;--card-icon-bg:#e6f9f7;">
+        <div class="card-icon"><i class="bi bi-box-seam-fill"></i></div>
+        <h4>Report Found Item</h4>
+        <p>Help someone by reporting an item you found.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/my-reports" class="action-card" style="--card-accent:#f4a261;--card-icon-bg:#fef5ec;">
+        <div class="card-icon"><i class="bi bi-file-earmark-text-fill"></i></div>
+        <h4>My Reports</h4>
+        <p>Track the status of all your submitted reports.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/search-items" class="action-card" style="--card-accent:#7b2d8b;--card-icon-bg:#f5edf8;">
+        <div class="card-icon"><i class="bi bi-search-heart-fill"></i></div>
+        <h4>Search Items</h4>
+        <p>Browse verified found items and claim yours.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/notifications" class="action-card" style="--card-accent:#ef233c;--card-icon-bg:#fef2f4;">
+        <div class="card-icon"><i class="bi bi-bell-fill"></i></div>
+        <h4>Notifications</h4>
+        <p>View updates and alerts on your reports.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+    </div>
+    {% endif %}
+
+    {% if role == 'admin' %}
+    <div class="cards-grid">
+
+      <a href="/admin/lost" class="action-card" style="--card-accent:#4361ee;--card-icon-bg:#eef0fd;">
+        <div class="card-icon"><i class="bi bi-clipboard-x-fill"></i></div>
+        <h4>Lost Items</h4>
+        <p>Review and manage all lost item reports.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/admin/found" class="action-card" style="--card-accent:#2ec4b6;--card-icon-bg:#e6f9f7;">
+        <div class="card-icon"><i class="bi bi-clipboard-check-fill"></i></div>
+        <h4>Found Items</h4>
+        <p>Review all found item submissions.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/admin/match" class="action-card" style="--card-accent:#f4a261;--card-icon-bg:#fef5ec;">
+        <div class="card-icon"><i class="bi bi-intersect"></i></div>
+        <h4>Match Center</h4>
+        <p>Confirm AI-suggested matches between items.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/admin/claims" class="action-card" style="--card-accent:#7b2d8b;--card-icon-bg:#f5edf8;">
+        <div class="card-icon"><i class="bi bi-person-check-fill"></i></div>
+        <h4>Claims</h4>
+        <p>Approve or review user claim requests.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+      <a href="/admin/analytics" class="action-card" style="--card-accent:#ef233c;--card-icon-bg:#fef2f4;">
+        <div class="card-icon"><i class="bi bi-bar-chart-fill"></i></div>
+        <h4>Analytics</h4>
+        <p>System-wide statistics and performance data.</p>
+        <div class="card-arrow"><i class="bi bi-arrow-right"></i></div>
+      </a>
+
+    </div>
+    {% endif %}
+
+  </div>
+</main>
+
+<script>
+function updateClock() {
+  const now = new Date();
+  document.getElementById('timeBadge').textContent = now.toLocaleTimeString('en-IN');
+  document.getElementById('dateLine').textContent =
+    now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+}
+if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark');
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+</script>
+</body>
+</html>

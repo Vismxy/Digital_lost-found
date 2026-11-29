@@ -1,0 +1,66 @@
+{% extends 'admin_base.html' %}
+{% block title %}Found Items{% endblock %}
+{% block page_title %}Found Items{% endblock %}
+{% block breadcrumb %}Found Items{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h4>Found Item Reports</h4>
+    <p>All items submitted by users who found something on campus</p>
+  </div>
+</div>
+
+{% if items %}
+<div style="overflow-x:auto;">
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Submitted By</th>
+      <th>Item</th>
+      <th>Category</th>
+      <th>Location Found</th>
+      <th>Date</th>
+      <th>Status</th>
+      <th>Image</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for i in items %}
+  <tr>
+    <td>
+      <div class="user-cell">
+        <div class="name">{{ i[1] }}</div>
+        <div class="email">{{ i[2] }}</div>
+      </div>
+    </td>
+    <td><strong>{{ i[3] }}</strong></td>
+    <td>{{ i[4] }}</td>
+    <td><i class="bi bi-geo-alt" style="color:var(--muted);margin-right:4px;"></i>{{ i[5] }}</td>
+    <td>{{ i[6] }}</td>
+    <td>
+      <span class="badge badge-{{ i[7] }}">
+        {{ i[7] | capitalize }}
+      </span>
+    </td>
+    <td>
+      {% if i[8] %}
+        <img src="{{ url_for('static', filename='uploads/' + i[8]) }}" class="item-img">
+      {% else %}
+        <div class="no-img"><i class="bi bi-image"></i></div>
+      {% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% else %}
+<div class="alert-info">
+  <i class="bi bi-info-circle-fill" style="font-size:18px;"></i>
+  No found items have been submitted yet.
+</div>
+{% endif %}
+
+{% endblock %}

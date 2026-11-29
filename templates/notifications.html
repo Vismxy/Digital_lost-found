@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notifications | SRM Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0d0f14; --ink2: #2a2e3a; --muted: #7c8398;
+  --border: #e2e5f0; --surface: #f0f2f8; --white: #fff;
+  --accent: #4361ee; --accent-light: #eef0fd;
+  --success: #2ec4b6; --warning: #f4a261; --danger: #ef233c;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--surface); min-height: 100vh; }
+
+.topnav {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topnav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--ink); text-decoration: none;
+}
+.topnav-brand .icon {
+  width: 34px; height: 34px; background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; color: white; font-size: 16px;
+}
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: transparent; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; color: var(--ink2); text-decoration: none; transition: all 0.2s;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+.page-wrap { max-width: 680px; margin: 36px auto; padding: 0 20px 60px; }
+
+.page-header { margin-bottom: 28px; }
+.page-header h1 { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--ink); margin-bottom: 4px; }
+.page-header p { font-size: 14px; color: var(--muted); }
+
+.notif-list { display: flex; flex-direction: column; gap: 12px; }
+
+.notif-item {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px 20px;
+  display: flex; align-items: flex-start; gap: 14px;
+  transition: all 0.2s;
+  border-left: 4px solid var(--notif-color, var(--border));
+}
+.notif-item:hover { transform: translateX(4px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+
+.notif-icon {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--notif-bg, var(--surface));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; color: var(--notif-color, var(--muted));
+}
+
+.notif-content { flex: 1; }
+.notif-title { font-weight: 600; font-size: 15px; color: var(--ink); margin-bottom: 4px; }
+.notif-msg { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.notif-reason { font-size: 13px; color: var(--danger); margin-top: 6px; }
+.notif-reason strong { font-size: 11px; letter-spacing: 0.5px; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+.empty-state {
+  text-align: center; padding: 80px 40px;
+  background: var(--white); border-radius: 20px; border: 1px solid var(--border);
+}
+.empty-state .ei { font-size: 56px; margin-bottom: 16px; }
+.empty-state h3 { font-family: 'DM Serif Display', serif; font-size: 22px; color: var(--ink); margin-bottom: 8px; }
+.empty-state p { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="/dashboard" class="topnav-brand">
+    <div class="icon"><i class="bi bi-bell-fill"></i></div>
+    Lost & Found
+  </a>
+  <a href="/dashboard" class="btn-back">
+    <i class="bi bi-arrow-left"></i> Dashboard
+  </a>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Notifications</h1>
+    <p>Updates and alerts on your lost item reports</p>
+  </div>
+
+  {% if notifications %}
+  <div class="notif-list">
+  {% for n in notifications %}
+    {% if n[1] == 'matched' %}
+    <div class="notif-item" style="--notif-color:#4361ee;--notif-bg:#eef0fd;">
+      <div class="notif-icon"><i class="bi bi-link-45deg"></i></div>
+      <div class="notif-content">
+        <div class="notif-title">{{ n[0] }}</div>
+        <div class="notif-msg">🎉 Great news! A matching found item has been identified. Visit the Lost & Found Office with your ID proof to proceed.</div>
+      </div>
+    </div>
+
+    {% elif n[1] == 'rejected' %}
+    <div class="notif-item" style="--notif-color:#ef233c;--notif-bg:#fef2f4;">
+      <div class="notif-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div class="notif-content">
+        <div class="notif-title">{{ n[0] }}</div>
+        <div class="notif-msg">Your report has been reviewed and could not be approved.</div>
+        {% if n[2] %}
+        <div class="notif-reason"><strong>Reason</strong>{{ n[2] }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% elif n[1] == 'recovered' %}
+    <div class="notif-item" style="--notif-color:#2ec4b6;--notif-bg:#e6f9f7;">
+      <div class="notif-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="notif-content">
+        <div class="notif-title">{{ n[0] }}</div>
+        <div class="notif-msg">✅ Your item has been marked as recovered. We hope you got it back safely!</div>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="notif-item" style="--notif-color:#f4a261;--notif-bg:#fef5ec;">
+      <div class="notif-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="notif-content">
+        <div class="notif-title">{{ n[0] }}</div>
+        <div class="notif-msg">⏳ Your report is under review. We'll notify you as soon as there's an update.</div>
+      </div>
+    </div>
+    {% endif %}
+  {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="ei">🔔</div>
+    <h3>No notifications yet</h3>
+    <p>You'll receive updates here when the status of your reports changes.</p>
+  </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

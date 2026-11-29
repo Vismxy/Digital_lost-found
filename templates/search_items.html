@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search Items | SRM Lost & Found</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #0d0f14; --ink2: #2a2e3a; --muted: #7c8398;
+  --border: #e2e5f0; --surface: #f0f2f8; --white: #fff;
+  --accent: #4361ee; --accent-light: #eef0fd;
+  --success: #2ec4b6; --warning: #f4a261;
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--surface); min-height: 100vh; }
+
+.topnav {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 16px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 50;
+}
+.topnav-brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'DM Serif Display', serif; font-size: 18px;
+  color: var(--ink); text-decoration: none;
+}
+.topnav-brand .icon {
+  width: 34px; height: 34px; background: var(--accent); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; color: white; font-size: 16px;
+}
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 16px; border-radius: 10px; border: 1.5px solid var(--border);
+  background: transparent; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 500; color: var(--ink2); text-decoration: none; transition: all 0.2s;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+.page-wrap { max-width: 1000px; margin: 32px auto; padding: 0 20px 60px; }
+
+.page-header { margin-bottom: 24px; }
+.page-header h1 { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--ink); margin-bottom: 4px; }
+.page-header p { font-size: 14px; color: var(--muted); }
+
+/* FILTER PANEL */
+.filter-panel {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 24px; margin-bottom: 24px;
+}
+
+.search-row {
+  display: flex; gap: 12px; margin-bottom: 18px;
+}
+
+.search-input-wrap { flex: 1; position: relative; }
+.search-input-wrap i {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%); color: var(--muted); font-size: 16px;
+}
+.search-input-wrap input {
+  width: 100%; padding: 13px 14px 13px 42px;
+  border: 2px solid var(--border); border-radius: 11px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink);
+  background: var(--surface); outline: none; transition: border-color 0.2s;
+}
+.search-input-wrap input:focus { border-color: var(--accent); background: var(--white); }
+
+.btn-search {
+  padding: 13px 24px; background: var(--accent); color: white;
+  border: none; border-radius: 11px; font-family: 'DM Sans', sans-serif;
+  font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-search:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(67,97,238,0.3); }
+
+.filter-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: 20px; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--surface);
+  font-size: 13px; font-weight: 500; color: var(--ink2);
+  transition: all 0.2s; user-select: none;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+
+/* FLASH */
+.flash {
+  padding: 14px 18px; border-radius: 12px; font-size: 14px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+}
+.flash-success { background: #e6f9f7; border: 1px solid #9ee4de; color: #1a9e96; }
+.flash-warning { background: #fef5ec; border: 1px solid #f9cfa1; color: #c47a30; }
+
+/* RESULTS TABLE */
+.results-card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden;
+}
+
+.results-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.results-header h3 { font-size: 16px; font-weight: 600; color: var(--ink); }
+.results-count {
+  font-size: 13px; color: var(--muted); background: var(--surface);
+  padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border);
+}
+
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--surface); padding: 12px 18px;
+  font-size: 11px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--muted); text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  font-size: 14px; color: var(--ink2); vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface); }
+
+.item-name { font-weight: 600; color: var(--ink); }
+.verified-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(46,196,182,0.1); color: var(--success);
+  border: 1px solid rgba(46,196,182,0.25);
+  padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600;
+  margin-left: 6px;
+}
+
+.item-img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); }
+.no-img { width: 60px; height: 60px; border-radius: 10px; background: var(--surface); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; }
+
+.btn-claim {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; background: var(--success); color: white;
+  border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif;
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-claim:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(46,196,182,0.35); }
+
+.empty-state {
+  text-align: center; padding: 60px 40px; color: var(--muted);
+}
+.empty-state .ei { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; }
+
+@media (max-width: 600px) {
+  .topnav { padding: 14px 16px; }
+  table { font-size: 13px; }
+  th, td { padding: 10px 12px; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a href="/dashboard" class="topnav-brand">
+    <div class="icon"><i class="bi bi-search-heart-fill"></i></div>
+    Lost & Found
+  </a>
+  <a href="/dashboard" class="btn-back">
+    <i class="bi bi-arrow-left"></i> Dashboard
+  </a>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Search Found Items</h1>
+    <p>Browse verified found items and claim what's yours</p>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}">
+        <i class="bi bi-info-circle-fill" style="font-size:16px;"></i>
+        {{ message }}
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- FILTER PANEL -->
+  <div class="filter-panel">
+    <form method="POST" id="filterForm">
+      <input type="hidden" name="category" id="categoryInput">
+      <input type="hidden" name="sort" id="sortInput">
+
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <i class="bi bi-search"></i>
+          <input type="text" name="keyword" placeholder="Search by item name, category, or location…">
+        </div>
+        <button type="submit" class="btn-search">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </div>
+
+      <div class="filter-label">Category</div>
+      <div class="chips">
+        <div class="chip" onclick="selectCategory('Electronics', this)">📱 Electronics</div>
+        <div class="chip" onclick="selectCategory('Documents', this)">📄 Documents</div>
+        <div class="chip" onclick="selectCategory('ID Card', this)">🪪 ID Card</div>
+        <div class="chip" onclick="selectCategory('Personal Item', this)">🎒 Personal</div>
+        <div class="chip" onclick="selectCategory('Other', this)">📦 Other</div>
+      </div>
+
+      <div class="filter-label">Sort</div>
+      <div class="chips">
+        <div class="chip active" onclick="selectSort('latest', this)">⬇ Latest First</div>
+        <div class="chip" onclick="selectSort('oldest', this)">⬆ Oldest First</div>
+      </div>
+    </form>
+  </div>
+
+  <!-- RESULTS -->
+  {% if results %}
+  <div class="results-card">
+    <div class="results-header">
+      <h3>Found Items</h3>
+      <span class="results-count">{{ results | length }} item{{ 's' if results | length != 1 }}</span>
+    </div>
+    <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Category</th>
+          <th>Location</th>
+          <th>Date Found</th>
+          <th>Image</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for r in results %}
+      <tr>
+        <td>
+          <span class="item-name">{{ r[1] }}</span>
+          <span class="verified-chip"><i class="bi bi-check-circle-fill"></i> Verified</span>
+        </td>
+        <td>{{ r[2] }}</td>
+        <td><i class="bi bi-geo-alt" style="color:var(--muted);margin-right:4px;"></i>{{ r[3] }}</td>
+        <td>{{ r[4] }}</td>
+        <td>
+          {% if r[5] %}
+            <img src="/static/uploads/{{ r[5] }}" class="item-img">
+          {% else %}
+            <div class="no-img"><i class="bi bi-image"></i></div>
+          {% endif %}
+        </td>
+<td>
+
+{% if approved_user %}
+
+<form method="POST" action="/claim-item">
+<input type="hidden" name="found_id" value="{{ r[0] }}">
+<button type="submit" class="btn-claim">
+<i class="bi bi-hand-index-thumb"></i> Claim
+</button>
+</form>
+
+{% else %}
+
+<button disabled class="btn-claim"
+style="opacity:.55;cursor:not-allowed;">
+Approval Required
+</button>
+
+{% endif %}
+
+</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="results-card">
+    <div class="empty-state">
+      <div class="ei">🔍</div>
+      <p>No matching found items yet. Try a different search or check back later.</p>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<script>
+function selectCategory(value, el) {
+  const isActive = el.classList.contains('active');
+  document.querySelectorAll('.chip').forEach(c => {
+    if (['Electronics','Documents','ID Card','Personal Item','Other'].some(v => c.textContent.includes(v.replace(/[^\w ]/g,'').trim()))) {
+      c.classList.remove('active');
+    }
+  });
+  if (!isActive) {
+    el.classList.add('active');
+    document.getElementById('categoryInput').value = value;
+  } else {
+    document.getElementById('categoryInput').value = '';
+  }
+}
+
+function selectSort(value, el) {
+  document.querySelectorAll('.chip').forEach(c => {
+    if (c.textContent.includes('Latest') || c.textContent.includes('Oldest')) c.classList.remove('active');
+  });
+  el.classList.add('active');
+  document.getElementById('sortInput').value = value;
+}
+</script>
+</body>
+</html>

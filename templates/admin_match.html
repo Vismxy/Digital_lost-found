@@ -1,0 +1,80 @@
+{% extends 'admin_base.html' %}
+{% block title %}Match Center{% endblock %}
+{% block page_title %}Match Center{% endblock %}
+{% block breadcrumb %}Match Center{% endblock %}
+
+{% block content %}
+<div class="section-header">
+  <div>
+    <h4>AI Match Center</h4>
+    <p>AI-suggested matches between lost and found items — confirm to notify owners</p>
+  </div>
+</div>
+
+{% if matches %}
+<div style="overflow-x:auto;">
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>Lost Item</th>
+      <th>Found Item</th>
+      <th>Category</th>
+      <th>Location</th>
+      <th>Lost Image</th>
+      <th>Found Image</th>
+      <th>Match Score</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for m in matches %}
+  <tr>
+    <td><strong>{{ m[2] }}</strong></td>
+    <td><strong>{{ m[3] }}</strong></td>
+    <td>{{ m[4] }}</td>
+    <td><i class="bi bi-geo-alt" style="color:var(--muted);margin-right:4px;"></i>{{ m[5] }}</td>
+    <td>
+      {% if m[6] %}
+        <img src="/static/uploads/{{ m[6] }}" class="item-img">
+      {% else %}
+        <div class="no-img"><i class="bi bi-image"></i></div>
+      {% endif %}
+    </td>
+    <td>
+      {% if m[7] %}
+        <img src="/static/uploads/{{ m[7] }}" class="item-img">
+      {% else %}
+        <div class="no-img"><i class="bi bi-image"></i></div>
+      {% endif %}
+    </td>
+    <td>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:60px;height:6px;background:var(--border);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:{{ m[8] if m[8] <= 100 else 100 }}%;;background:{% if m[8] >= 70 %}var(--success){% elif m[8] >= 40 %}var(--warning){% else %}var(--danger){% endif %};border-radius:3px;"></div>
+        </div>
+        <span style="font-weight:700;color:{% if m[8] >= 70 %}var(--success){% elif m[8] >= 40 %}var(--warning){% else %}var(--danger){% endif %};">{{ m[8] }}%</span>
+      </div>
+    </td>
+    <td>
+      <form method="POST" action="/admin/confirm-match">
+        <input type="hidden" name="lost_id" value="{{ m[0] }}">
+        <input type="hidden" name="found_id" value="{{ m[1] }}">
+        <button class="btn btn-success" type="submit">
+          <i class="bi bi-check2-circle"></i> Confirm
+        </button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+{% else %}
+<div class="alert-info">
+  <i class="bi bi-robot" style="font-size:18px;"></i>
+  No AI-suggested matches available right now. Check back once more items are reported.
+</div>
+{% endif %}
+
+{% endblock %}
